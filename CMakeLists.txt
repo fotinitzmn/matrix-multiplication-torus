@@ -14,17 +14,21 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Matrix library
 # Compiles the src/matrix.cpp into a libraby named matrix
 # Includes the /include to have access to the header files
-add_library(matrix src/matrix.cpp)
+add_library(matrix 
+            src/matrix.cpp
+            src/multiplication.cpp)
 
 target_include_directories(matrix PUBLIC ${PROJECT_SOURCE_DIR}/include)
 
 
 
-# Matrix tests
-# Makes an excecutable named matrix_tests from the tests/test_matrix.cpp file
+# Τests
+# Makes an excecutable named ..._tests from the tests/....cpp file
 add_executable(matrix_tests tests/test_matrix.cpp)
+add_executable(multiplication_tests tests/test_multiplication.cpp)
 
 target_link_libraries(matrix_tests PRIVATE matrix)
+target_link_libraries(multiplication_tests PRIVATE matrix)
 
 
 
@@ -33,3 +37,4 @@ target_link_libraries(matrix_tests PRIVATE matrix)
 enable_testing()
 
 add_test(NAME MatrixTests COMMAND matrix_tests)
+add_test(NAME MultiplicationTests COMMAND multiplication_tests)

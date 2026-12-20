@@ -23,6 +23,8 @@ class Matrix{
         double operator()(int i,int j) const; 
         double& operator()(int i,int j);
 
+        void displayMatrix(Matrix& m) const;
+
 };
 
 //Methods declaration
