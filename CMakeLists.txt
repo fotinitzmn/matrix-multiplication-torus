@@ -26,9 +26,11 @@ target_include_directories(matrix PUBLIC ${PROJECT_SOURCE_DIR}/include)
 # Makes an excecutable named ..._tests from the tests/....cpp file
 add_executable(matrix_tests tests/test_matrix.cpp)
 add_executable(multiplication_tests tests/test_multiplication.cpp)
+add_executable(comparison_tests tests/test_multiplicationLoopOpt.cpp)
 
 target_link_libraries(matrix_tests PRIVATE matrix)
 target_link_libraries(multiplication_tests PRIVATE matrix)
+target_link_libraries(comparison_tests PRIVATE matrix)
 
 
 
@@ -38,3 +40,4 @@ enable_testing()
 
 add_test(NAME MatrixTests COMMAND matrix_tests)
 add_test(NAME MultiplicationTests COMMAND multiplication_tests)
+add_test(NAME MultiplicationComparisonTests COMMAND comparison_tests)
