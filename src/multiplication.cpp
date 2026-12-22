@@ -1,4 +1,5 @@
 #include "../include/multiplication.hpp"
+#include <algorithm>
 
 Matrix multiplication(const Matrix& A, const Matrix& B){
     if(A.colsMatrix() != B.rowsMatrix()) 
@@ -41,6 +42,40 @@ Matrix multiplicationLoopOpt(const Matrix& A, const Matrix& B){
     return C;
 };
 
+
+Matrix multiplicationBlockedCache(const Matrix& A,const Matrix& B,int blockSize){
+    if(A.colsMatrix() != B.rowsMatrix()) 
+        throw std::invalid_argument("Incompatible matrix dimensions");
+
+    if(blockSize<=0) 
+        throw std::invalid_argument("Block size must be positive\n");
+
+
+    const int M = A.rowsMatrix();
+    const int K = A.colsMatrix();
+    const int N = B.colsMatrix();
+
+    Matrix C(M,N);
+
+    for(int ii=0; ii< M; ii+= blockSize){
+        for(int kk=0 ; kk< K; kk+=blockSize){
+            for(int jj=0; jj< N; jj+=blockSize){
+                
+                for(int i=ii; i< std::min(ii + blockSize, M); i++){
+                    for(int k=kk; k< std::min(kk + blockSize, K); k++){
+                        double a = A(i,k);
+                        for(int j=jj; j<	std::min(jj + blockSize, N); j++){
+                            C(i,j)+= a*B(k,j);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return C;
+};
+
 void randInitMatrix(Matrix& m,std::mt19937& gen){
     std::uniform_real_distribution<double> dist(-100,100);
 
@@ -50,5 +85,4 @@ void randInitMatrix(Matrix& m,std::mt19937& gen){
         }
     }
 
-    return;
 };
