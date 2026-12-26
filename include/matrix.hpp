@@ -17,13 +17,15 @@ class Matrix{
         //Getters
         int rowsMatrix() const;
         int colsMatrix() const;
-        std::ostream& elementsMtarix() const;
 
         //Overload operator ()
         double operator()(int i,int j) const; 
         double& operator()(int i,int j);
 
-        void displayMatrix(Matrix& m) const;
+        //Direct access to the row-major data
+        double* data() noexcept;
+        const double* data() const noexcept;
+
 
 };
 
@@ -50,4 +52,13 @@ inline double& Matrix::operator()(int i,int j){
         throw std::out_of_range("Invalid matrix element");
     
     return matrixArray[static_cast<std::size_t>(i)*cols+j];
+}
+
+//Direct access to the row-major data
+inline double* Matrix::data() noexcept{
+    return matrixArray.data();
+}
+
+inline const double* Matrix::data() const noexcept{
+    return matrixArray.data();
 }

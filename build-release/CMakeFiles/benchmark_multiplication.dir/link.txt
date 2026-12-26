@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/benchmark_multiplication.dir/link.d CMakeFiles/benchmark_multiplication.dir/benchmarks/benchmark_multiplication.cpp.o -o benchmark_multiplication  libmatrix.a

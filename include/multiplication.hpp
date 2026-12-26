@@ -10,6 +10,13 @@ Matrix multiplication(const Matrix& A, const Matrix& B);
 Matrix multiplicationLoopOpt(const Matrix& A, const Matrix& B);
 
 //Cache Blocking
-Matrix multiplicationBlockedCache(const Matrix& A,const Matrix& B,int blockSize);
+Matrix multiplicationBlockedCache(const Matrix& A,const Matrix& B,int blockSize);   //ii->kk->jj
+Matrix multiplicationBlockedCache2(const Matrix& A,const Matrix& B,int blockSize);  //ii->jj->kk
+
+Matrix multiplicationDifBlockedCache(const Matrix& A,const Matrix& B,int BM, int BK, int BN);
+Matrix multiplicationRegisterBlocked4x8(const Matrix& A, const Matrix& B);
+Matrix multiplicationRegisterBlocked8x8(const Matrix& A, const Matrix& B);
+Matrix multiplicationRegisterBlocked12x8(const Matrix& A, const Matrix& B);
+Matrix multiplicationRegisterBlocked8x16(const Matrix& A, const Matrix& B);
 
 void randInitMatrix(Matrix& m, std::mt19937& gen);

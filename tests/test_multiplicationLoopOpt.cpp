@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <string>
 #include <random>
+#include <array>
 
 // Test counters
 int passedTests = 0;
@@ -60,11 +61,15 @@ int main() {
     std::mt19937 gen(28);
 
     // Original multiplication comparisons
+    Matrix Arb(67,53), Brb(53,71);
     Matrix A1(2, 2), B1(2, 2);
     Matrix A2(4, 6), B2(6, 5);
     Matrix A3(3, 10), B3(10, 2);
     Matrix A4(1, 5), B4(5, 1);
     Matrix A5(10, 1), B5(1, 10);
+
+    randInitMatrix(Arb, gen);
+    randInitMatrix(Brb, gen);
 
     randInitMatrix(A1, gen);
     randInitMatrix(B1, gen);
@@ -86,6 +91,8 @@ int main() {
     check(compareMultRes(multiplication(A3, B3),multiplicationLoopOpt(A3, B3)),"Loop ordering: 3x10 * 10x2");
     check(compareMultRes(multiplication(A4, B4),multiplicationLoopOpt(A4, B4)),"Loop ordering: 1x5 * 5x1");
     check(compareMultRes(multiplication(A5, B5),multiplicationLoopOpt(A5, B5)),"Loop ordering: 10x1 * 1x10");
+    check(compareMultRes(multiplication(Arb, Brb),multiplicationRegisterBlocked4x8(Arb, Brb)),"Register blocking 4x8: 67x53 * 53x71");
+    check(compareMultRes(multiplication(Arb, Brb),multiplicationRegisterBlocked8x8(Arb, Brb)),"Register blocking 8x8: 67x53 * 53x71");
 
     // Blocked multiplication tests
     Matrix A(13, 19);
@@ -97,7 +104,7 @@ int main() {
     // Reference result
     Matrix reference = multiplication(A, B);
 
-    // Different block sizes
+    // Same cache block sizes
     const int blockSizes[] = {1, 2, 3, 7, 10, 16, 32};
 
     for (int blockSize : blockSizes) {
@@ -110,10 +117,37 @@ int main() {
     check(throwsInvalidArgument([&] {(void)multiplicationBlockedCache(A, B, 0);}),"Blocked multiplication: blockSize = 0");
     check(throwsInvalidArgument([&] {(void)multiplicationBlockedCache(A, B, -1);}),"Blocked multiplication: blockSize = -1");
 
+
+
+    //Different cache block sizes
+    Matrix A_rect(67, 53);
+    Matrix B_rect(53, 71);
+
+    randInitMatrix(A_rect, gen);
+    randInitMatrix(B_rect, gen);
+
+    Matrix reference_rect = multiplication(A_rect, B_rect);
+
+    const std::vector<std::array<int, 3>> configurations = {{16, 32, 32},{16, 64, 32},{32, 32, 16},{32, 16, 32},{16, 32, 64}};
+
+    for (const auto& config : configurations) {
+        int BM = config[0];
+        int BK = config[1];
+        int BN = config[2];
+
+        Matrix result = multiplicationDifBlockedCache(A_rect, B_rect, BM, BK, BN);
+
+        check(compareMultRes(reference_rect, result),"Different block dimensions: BM=" + std::to_string(BM) +", BK=" + std::to_string(BK) +", BN=" + std::to_string(BN));
+    }
+
+    check(throwsInvalidArgument([&] {(void)multiplicationDifBlockedCache(A_rect, B_rect, 0, 32, 32);}),"Different blocks: BM = 0");
+    check(throwsInvalidArgument([&] {(void)multiplicationDifBlockedCache(A_rect, B_rect, 16, 0, 32);}),"Different blocks: BK = 0");
+    check(throwsInvalidArgument([&] {(void)multiplicationDifBlockedCache(A_rect, B_rect, 16, 32, 0);}),"Different blocks: BN = 0");
+
     // Summary
     std::cout << "\n===== TEST SUMMARY =====\n";
     std::cout << "Passed: " << passedTests << '\n';
     std::cout << "Failed: " << failedTests << '\n';
 
-    return failedTests == 0 ? 0 : 1;
+    return failedTests == 0 ? 0 : failedTests;
 }

@@ -27,10 +27,12 @@ target_include_directories(matrix PUBLIC ${PROJECT_SOURCE_DIR}/include)
 add_executable(matrix_tests tests/test_matrix.cpp)
 add_executable(multiplication_tests tests/test_multiplication.cpp)
 add_executable(comparison_tests tests/test_multiplicationLoopOpt.cpp)
+add_executable(benchmark_multiplication benchmarks/benchmark_multiplication.cpp)
 
 target_link_libraries(matrix_tests PRIVATE matrix)
 target_link_libraries(multiplication_tests PRIVATE matrix)
 target_link_libraries(comparison_tests PRIVATE matrix)
+target_link_libraries(benchmark_multiplication PRIVATE matrix)
 
 
 
