@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -march=native -Wl,--dependency-file=CMakeFiles/benchmark_blocked_cacheRegister.dir/link.d CMakeFiles/benchmark_blocked_cacheRegister.dir/benchmarks/benchmarkCacheRegBlocked.cpp.o -o benchmark_blocked_cacheRegister  libmatrix.a

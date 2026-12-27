@@ -110,6 +110,12 @@ int main(){
 
         std::cout << "Register blocked 8x16: " << registerBlocked8x16Time << " ms\n";
 
+        double registerBlocked12x16Time = benchmark([&]() {
+            return multiplicationRegisterBlocked12x16(A, B);
+        });
+
+        std::cout << "Register blocked 12x16: " << registerBlocked12x16Time << " ms\n";
+
         for (int blockSize : blockSizes){
             double blockedTime = benchmark([&]() {
                 return multiplicationBlockedCache(A, B, blockSize);

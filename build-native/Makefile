@@ -191,6 +191,43 @@ benchmark_multiplication/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/benchmark_multiplication.dir/build.make CMakeFiles/benchmark_multiplication.dir/build
 .PHONY : benchmark_multiplication/fast
 
+#=============================================================================
+# Target rules for targets named benchmark_blocked_cacheRegister
+
+# Build rule for target.
+benchmark_blocked_cacheRegister: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 benchmark_blocked_cacheRegister
+.PHONY : benchmark_blocked_cacheRegister
+
+# fast build rule for target.
+benchmark_blocked_cacheRegister/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/benchmark_blocked_cacheRegister.dir/build.make CMakeFiles/benchmark_blocked_cacheRegister.dir/build
+.PHONY : benchmark_blocked_cacheRegister/fast
+
+benchmarks/benchmarkCacheRegBlocked.o: benchmarks/benchmarkCacheRegBlocked.cpp.o
+.PHONY : benchmarks/benchmarkCacheRegBlocked.o
+
+# target to build an object file
+benchmarks/benchmarkCacheRegBlocked.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/benchmark_blocked_cacheRegister.dir/build.make CMakeFiles/benchmark_blocked_cacheRegister.dir/benchmarks/benchmarkCacheRegBlocked.cpp.o
+.PHONY : benchmarks/benchmarkCacheRegBlocked.cpp.o
+
+benchmarks/benchmarkCacheRegBlocked.i: benchmarks/benchmarkCacheRegBlocked.cpp.i
+.PHONY : benchmarks/benchmarkCacheRegBlocked.i
+
+# target to preprocess a source file
+benchmarks/benchmarkCacheRegBlocked.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/benchmark_blocked_cacheRegister.dir/build.make CMakeFiles/benchmark_blocked_cacheRegister.dir/benchmarks/benchmarkCacheRegBlocked.cpp.i
+.PHONY : benchmarks/benchmarkCacheRegBlocked.cpp.i
+
+benchmarks/benchmarkCacheRegBlocked.s: benchmarks/benchmarkCacheRegBlocked.cpp.s
+.PHONY : benchmarks/benchmarkCacheRegBlocked.s
+
+# target to generate assembly for a file
+benchmarks/benchmarkCacheRegBlocked.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/benchmark_blocked_cacheRegister.dir/build.make CMakeFiles/benchmark_blocked_cacheRegister.dir/benchmarks/benchmarkCacheRegBlocked.cpp.s
+.PHONY : benchmarks/benchmarkCacheRegBlocked.cpp.s
+
 benchmarks/benchmark_multiplication.o: benchmarks/benchmark_multiplication.cpp.o
 .PHONY : benchmarks/benchmark_multiplication.o
 
@@ -344,11 +381,15 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... test"
+	@echo "... benchmark_blocked_cacheRegister"
 	@echo "... benchmark_multiplication"
 	@echo "... comparison_tests"
 	@echo "... matrix"
 	@echo "... matrix_tests"
 	@echo "... multiplication_tests"
+	@echo "... benchmarks/benchmarkCacheRegBlocked.o"
+	@echo "... benchmarks/benchmarkCacheRegBlocked.i"
+	@echo "... benchmarks/benchmarkCacheRegBlocked.s"
 	@echo "... benchmarks/benchmark_multiplication.o"
 	@echo "... benchmarks/benchmark_multiplication.i"
 	@echo "... benchmarks/benchmark_multiplication.s"

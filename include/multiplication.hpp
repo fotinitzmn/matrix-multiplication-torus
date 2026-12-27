@@ -14,9 +14,16 @@ Matrix multiplicationBlockedCache(const Matrix& A,const Matrix& B,int blockSize)
 Matrix multiplicationBlockedCache2(const Matrix& A,const Matrix& B,int blockSize);  //ii->jj->kk
 
 Matrix multiplicationDifBlockedCache(const Matrix& A,const Matrix& B,int BM, int BK, int BN);
+
+//Register Blocking
 Matrix multiplicationRegisterBlocked4x8(const Matrix& A, const Matrix& B);
 Matrix multiplicationRegisterBlocked8x8(const Matrix& A, const Matrix& B);
 Matrix multiplicationRegisterBlocked12x8(const Matrix& A, const Matrix& B);
 Matrix multiplicationRegisterBlocked8x16(const Matrix& A, const Matrix& B);
+Matrix multiplicationRegisterBlocked12x16(const Matrix& A, const Matrix& B);
+
+//Cache & Register(8x16) Blocking
+Matrix multCacheRegisterBlocked(const Matrix& A,const Matrix& B,int BM,int BK,int BN);
+
 
 void randInitMatrix(Matrix& m, std::mt19937& gen);

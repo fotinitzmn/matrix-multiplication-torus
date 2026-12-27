@@ -144,6 +144,36 @@ int main() {
     check(throwsInvalidArgument([&] {(void)multiplicationDifBlockedCache(A_rect, B_rect, 16, 0, 32);}),"Different blocks: BK = 0");
     check(throwsInvalidArgument([&] {(void)multiplicationDifBlockedCache(A_rect, B_rect, 16, 32, 0);}),"Different blocks: BN = 0");
 
+
+    // Cache blocking & Register blocking 8x16 
+
+    Matrix A_reg(67, 53);
+    Matrix B_reg(53, 71);
+
+    randInitMatrix(A_reg, gen);
+    randInitMatrix(B_reg, gen);
+
+    Matrix reference_reg = multiplication(A_reg, B_reg);
+
+    //Cache block configurations
+    const std::vector<std::array<int, 3>> registerConfigurations = {{64, 32, 64},{32, 32, 32},{16, 16, 32},{16, 32, 16},{7, 10, 10}};
+
+    for (const auto& config : registerConfigurations) {
+
+        int BM = config[0];
+        int BK = config[1];
+        int BN = config[2];
+
+        Matrix result = multCacheRegisterBlocked(A_reg, B_reg, BM, BK, BN);
+
+        check(compareMultRes(reference_reg, result),"Cache & Register blocking 8x16: BM=" + std::to_string(BM) + ", BK=" + std::to_string(BK) + ", BN=" + std::to_string(BN));
+    }
+
+    // Invalid block sizes
+    check(throwsInvalidArgument([&] {(void)multCacheRegisterBlocked(A_reg, B_reg, 0, 32, 64);}),"Cache + Register blocking 8x16: BM = 0");
+    check(throwsInvalidArgument([&] {(void)multCacheRegisterBlocked(A_reg, B_reg, 64, 0, 64);}),"Cache + Register blocking 8x16: BK = 0");
+    check(throwsInvalidArgument([&] {(void)multCacheRegisterBlocked(A_reg, B_reg, 64, 32, 0);}),"Cache + Register blocking 8x16: BN = 0");
+
     // Summary
     std::cout << "\n===== TEST SUMMARY =====\n";
     std::cout << "Passed: " << passedTests << '\n';

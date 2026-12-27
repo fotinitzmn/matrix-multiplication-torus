@@ -1,0 +1,108 @@
+Start testing: Dec 27 20:04 EET
+----------------------------------------------------------
+1/3 Testing: MatrixTests
+1/3 Test: MatrixTests
+Command: "/home/fotini/Desktop/Ceid/5th Year/9th Semester/Parallel Algorithms/TorusProject/matrix-multiplication-torus/build-native/matrix_tests"
+Directory: /home/fotini/Desktop/Ceid/5th Year/9th Semester/Parallel Algorithms/TorusProject/matrix-multiplication-torus/build-native
+"MatrixTests" start time: Dec 27 20:04 EET
+Output:
+----------------------------------------------------------
+[PASSED] Matrix Creation
+[PASSED] Zero Initialization
+[PASSED] Element Write and Read
+[PASSED] Zero Rows
+[PASSED] Negative Rows
+[PASSED] Zero Columns
+[PASSED] Out of Range Row
+[PASSED] Out of Range Column
+[PASSED] Negative Row Index
+[PASSED] Const Matrix Access
+
+===== TEST SUMMARY =====
+Passed: 10
+Failed: 0
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"MatrixTests" end time: Dec 27 20:04 EET
+"MatrixTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/3 Testing: MultiplicationTests
+2/3 Test: MultiplicationTests
+Command: "/home/fotini/Desktop/Ceid/5th Year/9th Semester/Parallel Algorithms/TorusProject/matrix-multiplication-torus/build-native/multiplication_tests"
+Directory: /home/fotini/Desktop/Ceid/5th Year/9th Semester/Parallel Algorithms/TorusProject/matrix-multiplication-torus/build-native
+"MultiplicationTests" start time: Dec 27 20:04 EET
+Output:
+----------------------------------------------------------
+[PASSED] Multiplication 2x2
+[PASSED] Rectangular Multiplication 3x2 * 2x4
+[PASSED] Multiplication with Zero Matrix
+[PASSED] Multiplication with Invalid Dimensions
+[PASSED] Multiplication with Identity Matrix
+[PASSED] Input Matrices Remain Unchanged
+
+===== TEST SUMMARY =====
+Passed: 6
+Failed: 0
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"MultiplicationTests" end time: Dec 27 20:04 EET
+"MultiplicationTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/3 Testing: MultiplicationComparisonTests
+3/3 Test: MultiplicationComparisonTests
+Command: "/home/fotini/Desktop/Ceid/5th Year/9th Semester/Parallel Algorithms/TorusProject/matrix-multiplication-torus/build-native/comparison_tests"
+Directory: /home/fotini/Desktop/Ceid/5th Year/9th Semester/Parallel Algorithms/TorusProject/matrix-multiplication-torus/build-native
+"MultiplicationComparisonTests" start time: Dec 27 20:04 EET
+Output:
+----------------------------------------------------------
+[PASSED] Loop ordering: 2x2 * 2x2
+[PASSED] Loop ordering: 4x6 * 6x5
+[PASSED] Loop ordering: 3x10 * 10x2
+[PASSED] Loop ordering: 1x5 * 5x1
+[PASSED] Loop ordering: 10x1 * 1x10
+[PASSED] Register blocking 4x8: 67x53 * 53x71
+[PASSED] Register blocking 8x8: 67x53 * 53x71
+[PASSED] Blocked multiplication: blockSize = 1
+[PASSED] Blocked multiplication: blockSize = 2
+[PASSED] Blocked multiplication: blockSize = 3
+[PASSED] Blocked multiplication: blockSize = 7
+[PASSED] Blocked multiplication: blockSize = 10
+[PASSED] Blocked multiplication: blockSize = 16
+[PASSED] Blocked multiplication: blockSize = 32
+[PASSED] Blocked multiplication: blockSize = 0
+[PASSED] Blocked multiplication: blockSize = -1
+[PASSED] Different block dimensions: BM=16, BK=32, BN=32
+[PASSED] Different block dimensions: BM=16, BK=64, BN=32
+[PASSED] Different block dimensions: BM=32, BK=32, BN=16
+[PASSED] Different block dimensions: BM=32, BK=16, BN=32
+[PASSED] Different block dimensions: BM=16, BK=32, BN=64
+[PASSED] Different blocks: BM = 0
+[PASSED] Different blocks: BK = 0
+[PASSED] Different blocks: BN = 0
+[PASSED] Cache & Register blocking 8x16: BM=64, BK=32, BN=64
+[PASSED] Cache & Register blocking 8x16: BM=32, BK=32, BN=32
+[PASSED] Cache & Register blocking 8x16: BM=16, BK=16, BN=32
+[PASSED] Cache & Register blocking 8x16: BM=16, BK=32, BN=16
+[PASSED] Cache & Register blocking 8x16: BM=7, BK=10, BN=10
+[PASSED] Cache + Register blocking 8x16: BM = 0
+[PASSED] Cache + Register blocking 8x16: BK = 0
+[PASSED] Cache + Register blocking 8x16: BN = 0
+
+===== TEST SUMMARY =====
+Passed: 32
+Failed: 0
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"MultiplicationComparisonTests" end time: Dec 27 20:04 EET
+"MultiplicationComparisonTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 27 20:04 EET

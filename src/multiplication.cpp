@@ -615,6 +615,370 @@ Matrix multiplicationRegisterBlocked8x16(const Matrix& A, const Matrix& B){
     return C;
 };
 
+Matrix multiplicationRegisterBlocked12x16(const Matrix& A, const Matrix& B){
+    if (A.colsMatrix() != B.rowsMatrix()) {
+        throw std::invalid_argument("Incompatible matrix dimensions");
+    }
+
+    const int M = A.rowsMatrix();
+    const int K = A.colsMatrix();
+    const int N = B.colsMatrix();
+
+    Matrix C(M, N);
+
+    const double* Bdata = B.data();
+    double* Cdata = C.data();
+
+    int i = 0;
+
+    //Process 12 rows at a time
+    for (; i + 11 < M; i += 12) {
+
+        int j = 0;
+
+        //Process 16 columns at a time
+        for (; j + 15 < N; j += 16) {
+
+            //Use 8 vector accumulators for the c matrix
+             __m512d c00 = _mm512_setzero_pd();
+            __m512d c01 = _mm512_setzero_pd();
+
+            __m512d c10 = _mm512_setzero_pd();
+            __m512d c11 = _mm512_setzero_pd();
+
+            __m512d c20 = _mm512_setzero_pd();
+            __m512d c21 = _mm512_setzero_pd();
+
+            __m512d c30 = _mm512_setzero_pd();
+            __m512d c31 = _mm512_setzero_pd();
+
+            __m512d c40 = _mm512_setzero_pd();
+            __m512d c41 = _mm512_setzero_pd();
+
+            __m512d c50 = _mm512_setzero_pd();
+            __m512d c51 = _mm512_setzero_pd();
+
+            __m512d c60 = _mm512_setzero_pd();
+            __m512d c61 = _mm512_setzero_pd();
+
+            __m512d c70 = _mm512_setzero_pd();
+            __m512d c71 = _mm512_setzero_pd();
+
+            __m512d c80 = _mm512_setzero_pd();
+            __m512d c81 = _mm512_setzero_pd();
+
+            __m512d c90 = _mm512_setzero_pd();
+            __m512d c91 = _mm512_setzero_pd();
+
+            __m512d c100 = _mm512_setzero_pd();
+            __m512d c101 = _mm512_setzero_pd();
+
+            __m512d c110 = _mm512_setzero_pd();
+            __m512d c111 = _mm512_setzero_pd();
+
+            for (int k = 0; k < K; k++) {
+                //Load 16 continued elements from B
+                __m512d b0 = _mm512_loadu_pd(Bdata + static_cast<std::size_t>(k) * N + j);
+                __m512d b1 = _mm512_loadu_pd(Bdata + static_cast<std::size_t>(k) * N + j + 8);
+
+                // Row 0
+                __m512d av = _mm512_set1_pd(A(i, k));
+                c00 = _mm512_fmadd_pd(av, b0, c00);
+                c01 = _mm512_fmadd_pd(av, b1, c01);
+
+                // Row 1
+                av = _mm512_set1_pd(A(i + 1, k));
+                c10 = _mm512_fmadd_pd(av, b0, c10);
+                c11 = _mm512_fmadd_pd(av, b1, c11);
+
+                // Row 2
+                av = _mm512_set1_pd(A(i + 2, k));
+                c20 = _mm512_fmadd_pd(av, b0, c20);
+                c21 = _mm512_fmadd_pd(av, b1, c21);
+
+                // Row 3
+                av = _mm512_set1_pd(A(i + 3, k));
+                c30 = _mm512_fmadd_pd(av, b0, c30);
+                c31 = _mm512_fmadd_pd(av, b1, c31);
+
+                // Row 4
+                av = _mm512_set1_pd(A(i + 4, k));
+                c40 = _mm512_fmadd_pd(av, b0, c40);
+                c41 = _mm512_fmadd_pd(av, b1, c41);
+
+                // Row 5
+                av = _mm512_set1_pd(A(i + 5, k));
+                c50 = _mm512_fmadd_pd(av, b0, c50);
+                c51 = _mm512_fmadd_pd(av, b1, c51);
+
+                // Row 6
+                av = _mm512_set1_pd(A(i + 6, k));
+                c60 = _mm512_fmadd_pd(av, b0, c60);
+                c61 = _mm512_fmadd_pd(av, b1, c61);
+
+                // Row 7
+                av = _mm512_set1_pd(A(i + 7, k));
+                c70 = _mm512_fmadd_pd(av, b0, c70);
+                c71 = _mm512_fmadd_pd(av, b1, c71);
+
+                // Row 8
+                av = _mm512_set1_pd(A(i + 8, k));
+                c80 = _mm512_fmadd_pd(av, b0, c80);
+                c81 = _mm512_fmadd_pd(av, b1, c81);
+
+                // Row 9
+                av = _mm512_set1_pd(A(i + 9, k));
+                c90 = _mm512_fmadd_pd(av, b0, c90);
+                c91 = _mm512_fmadd_pd(av, b1, c91);
+
+                // Row 10
+                av = _mm512_set1_pd(A(i + 10, k));
+                c100 = _mm512_fmadd_pd(av, b0, c100);
+                c101 = _mm512_fmadd_pd(av, b1, c101);
+
+                // Row 11
+                av = _mm512_set1_pd(A(i + 11, k));
+                c110 = _mm512_fmadd_pd(av, b0, c110);
+                c111 = _mm512_fmadd_pd(av, b1, c111);
+            }
+
+            // Store 12 rows of 16 results
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i) * N + j, c00);
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i) * N + j + 8, c01);
+
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 1) * N + j, c10);
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 1) * N + j + 8, c11);
+
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 2) * N + j, c20);
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 2) * N + j + 8, c21);
+
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 3) * N + j, c30);
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 3) * N + j + 8, c31);
+
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 4) * N + j, c40);
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 4) * N + j + 8, c41);
+
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 5) * N + j, c50);
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 5) * N + j + 8, c51);
+
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 6) * N + j, c60);
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 6) * N + j + 8, c61);
+
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 7) * N + j, c70);
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 7) * N + j + 8, c71);
+
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 8) * N + j, c80);
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 8) * N + j + 8, c81);
+
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 9) * N + j, c90);
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 9) * N + j + 8, c91);
+
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 10) * N + j, c100);
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 10) * N + j + 8, c101);
+
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 11) * N + j, c110);
+            _mm512_storeu_pd(Cdata + static_cast<std::size_t>(i + 11) * N + j + 8, c111);
+
+
+        }
+
+        //Handle the remaining columns
+        for (; j < N; j++) {
+            for (int r = 0; r < 12; r++) {
+
+                double sum = 0.0;
+
+                for (int k = 0; k < K; k++) {
+                    sum += A(i + r, k) * B(k, j);
+                }
+
+                C(i + r, j) = sum;
+            }
+        }
+    }
+
+    //Handle the remaining rows
+    for (; i < M; i++) {
+        for (int j = 0; j < N; j++) {
+
+            double sum = 0.0;
+
+            for (int k = 0; k < K; k++) {
+                sum += A(i, k) * B(k, j);
+            }
+
+            C(i, j) = sum;
+        }
+    }
+
+    return C;
+};
+
+Matrix multCacheRegisterBlocked(const Matrix& A,const Matrix& B,int BM,int BK,int BN) {
+
+
+    if (A.colsMatrix() != B.rowsMatrix()) {
+        throw std::invalid_argument("Incompatible matrix dimensions");
+    }
+
+    if (BM <= 0 || BK <= 0 || BN <= 0) {
+        throw std::invalid_argument("Block sizes must be positive");
+    }
+
+    const int M = A.rowsMatrix();
+    const int K = A.colsMatrix();
+    const int N = B.colsMatrix();
+
+    Matrix C(M, N);
+
+    const double* Adata = A.data();
+    const double* Bdata = B.data();
+    double* Cdata = C.data();
+
+
+    for (int ii = 0; ii < M; ii += BM) {
+
+        const int i_end = std::min(ii + BM, M);
+
+        for (int jj = 0; jj < N; jj += BN) {
+
+            const int j_end = std::min(jj + BN, N);
+
+            
+            for (int i = ii; i < i_end; i += 8) {
+
+                for (int j = jj; j < j_end; j += 16) {
+
+                    
+                    if (i + 8 <= i_end && j + 16 <= j_end) {
+
+                        __m512d c00 = _mm512_setzero_pd();
+                        __m512d c01 = _mm512_setzero_pd();
+
+                        __m512d c10 = _mm512_setzero_pd();
+                        __m512d c11 = _mm512_setzero_pd();
+
+                        __m512d c20 = _mm512_setzero_pd();
+                        __m512d c21 = _mm512_setzero_pd();
+
+                        __m512d c30 = _mm512_setzero_pd();
+                        __m512d c31 = _mm512_setzero_pd();
+
+                        __m512d c40 = _mm512_setzero_pd();
+                        __m512d c41 = _mm512_setzero_pd();
+
+                        __m512d c50 = _mm512_setzero_pd();
+                        __m512d c51 = _mm512_setzero_pd();
+
+                        __m512d c60 = _mm512_setzero_pd();
+                        __m512d c61 = _mm512_setzero_pd();
+
+                        __m512d c70 = _mm512_setzero_pd();
+                        __m512d c71 = _mm512_setzero_pd();
+
+                        // Cache blocking in K dimension
+                        for (int kk = 0; kk < K; kk += BK) {
+
+                            const int k_end = std::min(kk + BK, K);
+
+                            for (int k = kk; k < k_end; ++k) {
+
+                                // Load 16 serial elements from B
+                                const __m512d b0 = _mm512_loadu_pd(Bdata + k * N + j);
+                                const __m512d b1 = _mm512_loadu_pd(Bdata + k * N + j + 8);
+
+                                // Broadcast the A elements
+                                const __m512d a0 = _mm512_set1_pd(Adata[i * K + k]);
+                                const __m512d a1 = _mm512_set1_pd(Adata[(i + 1) * K + k]);
+                                const __m512d a2 = _mm512_set1_pd(Adata[(i + 2) * K + k]);
+                                const __m512d a3 = _mm512_set1_pd(Adata[(i + 3) * K + k]);
+                                const __m512d a4 = _mm512_set1_pd(Adata[(i + 4) * K + k]);
+                                const __m512d a5 = _mm512_set1_pd(Adata[(i + 5) * K + k]);
+                                const __m512d a6 = _mm512_set1_pd(Adata[(i + 6) * K + k]);
+                                const __m512d a7 = _mm512_set1_pd(Adata[(i + 7) * K + k]);
+
+                                // FMA operations
+                                c00 = _mm512_fmadd_pd(a0, b0, c00);
+                                c01 = _mm512_fmadd_pd(a0, b1, c01);
+
+                                c10 = _mm512_fmadd_pd(a1, b0, c10);
+                                c11 = _mm512_fmadd_pd(a1, b1, c11);
+
+                                c20 = _mm512_fmadd_pd(a2, b0, c20);
+                                c21 = _mm512_fmadd_pd(a2, b1, c21);
+
+                                c30 = _mm512_fmadd_pd(a3, b0, c30);
+                                c31 = _mm512_fmadd_pd(a3, b1, c31);
+
+                                c40 = _mm512_fmadd_pd(a4, b0, c40);
+                                c41 = _mm512_fmadd_pd(a4, b1, c41);
+
+                                c50 = _mm512_fmadd_pd(a5, b0, c50);
+                                c51 = _mm512_fmadd_pd(a5, b1, c51);
+
+                                c60 = _mm512_fmadd_pd(a6, b0, c60);
+                                c61 = _mm512_fmadd_pd(a6, b1, c61);
+
+                                c70 = _mm512_fmadd_pd(a7, b0, c70);
+                                c71 = _mm512_fmadd_pd(a7, b1, c71);
+                            }
+                        }
+
+                        // Store the completed 8x16 microtile
+                        _mm512_storeu_pd(Cdata + i * N + j,      c00);
+                        _mm512_storeu_pd(Cdata + i * N + j + 8,  c01);
+
+                        _mm512_storeu_pd(Cdata + (i + 1) * N + j,     c10);
+                        _mm512_storeu_pd(Cdata + (i + 1) * N + j + 8, c11);
+
+                        _mm512_storeu_pd(Cdata + (i + 2) * N + j,     c20);
+                        _mm512_storeu_pd(Cdata + (i + 2) * N + j + 8, c21);
+
+                        _mm512_storeu_pd(Cdata + (i + 3) * N + j,     c30);
+                        _mm512_storeu_pd(Cdata + (i + 3) * N + j + 8, c31);
+
+                        _mm512_storeu_pd(Cdata + (i + 4) * N + j,     c40);
+                        _mm512_storeu_pd(Cdata + (i + 4) * N + j + 8, c41);
+
+                        _mm512_storeu_pd(Cdata + (i + 5) * N + j,     c50);
+                        _mm512_storeu_pd(Cdata + (i + 5) * N + j + 8, c51);
+
+                        _mm512_storeu_pd(Cdata + (i + 6) * N + j,     c60);
+                        _mm512_storeu_pd(Cdata + (i + 6) * N + j + 8, c61);
+
+                        _mm512_storeu_pd(Cdata + (i + 7) * N + j,     c70);
+                        _mm512_storeu_pd(Cdata + (i + 7) * N + j + 8, c71);
+                    }
+
+                    else {
+
+                        // For incomplete microtiles
+                        const int i_limit = std::min(i + 8, i_end);
+                        const int j_limit = std::min(j + 16, j_end);
+
+                        for (int r = i; r < i_limit; ++r) {
+
+                            for (int c = j; c < j_limit; ++c) {
+
+                                double sum = 0.0;
+
+                                for (int k = 0; k < K; ++k) {
+                                    sum += Adata[r * K + k] *
+                                           Bdata[k * N + c];
+                                }
+
+                                Cdata[r * N + c] = sum;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return C;
+}
+
 void randInitMatrix(Matrix& m,std::mt19937& gen){
     std::uniform_real_distribution<double> dist(-100,100);
 
