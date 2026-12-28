@@ -59,11 +59,17 @@ template <typename Func> double benchmark(Func&& func, int warmups = 2, int repe
     return times[times.size() / 2];
 }
 
+double calculateGFLOPS(int N, double timeMs) {
+    const double operations = 2.0 * N * N * N;
+
+    return operations / (timeMs * 1e6);
+}
+
 int main(){
     std::mt19937 gen(28);
 
-    const std::vector<int> sizes = {128, 256, 512, 1024, 2048, 4096};
-    const std::vector<std::array<int, 3>> blockConfigurations = {{32, 32, 32},{64, 32, 64},{64, 64, 64},{128, 64, 128}};
+    const std::vector<int> sizes = {128, 256, 512, 1024, 2000, 2048, 2050, 3000, 4096};
+    const std::vector<std::array<int, 3>> blockConfigurations = {{32, 32, 32},{64, 32, 64},{64, 64, 64},{128, 64, 128},{256, 128, 128},{256, 256, 128},{512, 128, 64}};
 
     std::cout << " CACHE & REGISTER BLOCKING 8x16 \n";
 
@@ -97,7 +103,20 @@ int main(){
             const double speedup = registerTime / combinedTime;
 
             std::cout << "Cache + Register (" << BM << ", " << BK << ", " << BN << "): " << combinedTime << " ms" << " | Speedup: " << speedup << "x\n";
+
+            // Packed + Cache + Register
+            double packedTime = benchmark([&]() {
+                return multiplicationPacked(A, B, BM, BK, BN);
+            });
+
+            const double packedSpeedup = registerTime / packedTime;
+            const double packingSpeedup = combinedTime / packedTime;
+
+            const double packedGFLOPS = calculateGFLOPS(N, packedTime);
+
+            std::cout << "Packed + Cache + Register (" << BM << ", " << BK << ", " << BN << "): " << packedTime << " ms"  << " | GFLOP/s: " << packedGFLOPS << " | vs Register: " << packedSpeedup << "x" << " | vs Cache + Register: " << packingSpeedup << "x\n";
         }
+
     }
 
     return 0;

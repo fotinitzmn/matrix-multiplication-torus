@@ -6,6 +6,8 @@
 #include <string>
 #include <random>
 #include <array>
+#include <vector>
+#include <algorithm>
 
 // Test counters
 int passedTests = 0;
@@ -173,6 +175,114 @@ int main() {
     check(throwsInvalidArgument([&] {(void)multCacheRegisterBlocked(A_reg, B_reg, 0, 32, 64);}),"Cache + Register blocking 8x16: BM = 0");
     check(throwsInvalidArgument([&] {(void)multCacheRegisterBlocked(A_reg, B_reg, 64, 0, 64);}),"Cache + Register blocking 8x16: BK = 0");
     check(throwsInvalidArgument([&] {(void)multCacheRegisterBlocked(A_reg, B_reg, 64, 32, 0);}),"Cache + Register blocking 8x16: BN = 0");
+
+
+    //Packing Tests for packA
+    Matrix A_test(8, 4);
+
+    for (int i = 0; i < 8; ++i) {
+        for (int k = 0; k < 4; ++k) {
+            A_test(i, k) = i * 10 + k;
+        }
+    }
+
+    int BM = 8;
+    int BK = 4;
+
+    std::vector<double> packedA(BM * BK);
+
+    packA(A_test, packedA.data(), 0, 0, BM, BK, 8, 4);
+
+    bool correct = true;
+
+    for (int k = 0; k < BK; ++k) {
+        for (int i = 0; i < 8; ++i) {
+
+            const double expected = A_test(i, k);
+            const double actual = packedA[k * 8 + i];
+
+            if (actual != expected) {
+                correct = false;
+            }
+        }
+    }
+
+    check(correct, "Micro-panel packing A: 8x4");
+
+
+    //Packing tests for B
+    Matrix B_test(4, 16);
+
+    for (int k = 0; k < 4; ++k) {
+        for (int j = 0; j < 16; ++j) {
+            B_test(k, j) = k * 100 + j;
+        }
+    }
+
+    BK = 4;
+    const int  BN = 16;
+
+    std::vector<double> packedB(BK * BN);
+
+    packB(B_test, packedB.data(), 0, 0, BK, BN, 4, 16);
+
+    correct = true;
+
+    for (int k = 0; k < BK; ++k) {
+        for (int j = 0; j < 16; ++j) {
+
+            const double expected = B_test(k, j);
+            const double actual = packedB[k * 16 + j];
+
+            if (actual != expected) {
+                correct = false;
+            }
+        }
+    }
+
+    check(correct, "Micro-panel packing B: 4x16");
+
+    //Tests for multipplicaiton packed
+    Matrix A_packed(67, 53);
+    Matrix B_packed(53, 71);
+
+    randInitMatrix(A_packed, gen);
+    randInitMatrix(B_packed, gen);
+
+    Matrix reference_packed = multiplication(A_packed, B_packed);
+
+    const std::vector<std::array<int, 3>> packedConfigurations = {{64, 32, 64},{64, 64, 64},{32, 32, 32},{16, 16, 16},{128, 64, 128}};
+
+    for (const auto& config : packedConfigurations) {
+        int BM = config[0];
+        int BK = config[1];
+        int BN = config[2];
+
+        Matrix result = multiplicationPacked(A_packed,B_packed,BM,BK,BN);
+
+        check(compareMultRes(reference_packed, result),"Packed multiplication: BM=" + std::to_string(BM) + ", BK=" + std::to_string(BK) + ", BN=" + std::to_string(BN));
+    }
+
+    //Small edge dimension to check that the scalar fallback works
+    Matrix A_small(1, 5);
+    Matrix B_small(5, 1);
+
+    randInitMatrix(A_small, gen);
+    randInitMatrix(B_small, gen);
+
+    Matrix reference_small = multiplication(A_small, B_small);
+
+    Matrix result_small = multiplicationPacked(A_small,B_small,8,4,16);
+
+    check(compareMultRes(reference_small, result_small),"Packed multiplication: 1x5 * 5x1");
+
+
+    //Test for invalid block dimensions
+    check(throwsInvalidArgument([&] {(void)multiplicationPacked(A_packed, B_packed, 0, 32, 64);}),"Packed multiplication: BM = 0");
+    check(throwsInvalidArgument([&] {(void)multiplicationPacked(A_packed, B_packed, 64, 0, 64);}),"Packed multiplication: BK = 0");
+    check(throwsInvalidArgument([&] {(void)multiplicationPacked(A_packed, B_packed, 64, 32, 0);}),"Packed multiplication: BN = 0");
+    check(throwsInvalidArgument([&] {(void)multiplicationPacked(A_packed, B_packed, 10, 32, 64);}),"Packed multiplication: BM not multiple of 8");
+    check(throwsInvalidArgument([&] {(void)multiplicationPacked(A_packed, B_packed, 64, 32, 20);}),"Packed multiplication: BN not multiple of 16");
 
     // Summary
     std::cout << "\n===== TEST SUMMARY =====\n";

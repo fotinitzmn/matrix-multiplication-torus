@@ -2,6 +2,8 @@
 #include <algorithm>
 #include <immintrin.h>
 #include <stdexcept>
+#include <vector>
+#include <cstddef>
 
 Matrix multiplication(const Matrix& A, const Matrix& B){
     if(A.colsMatrix() != B.rowsMatrix()) 
@@ -978,6 +980,228 @@ Matrix multCacheRegisterBlocked(const Matrix& A,const Matrix& B,int BM,int BK,in
 
     return C;
 }
+
+
+
+//Packing functions
+void packA(const Matrix& A,double* packedA,int iStart,int kStart,int BM,int BK,int validM,int validK){
+    std::fill(packedA, packedA + static_cast<std::size_t>(BM)*BK, 0.0);
+
+    const double* Adata = A.data();
+    const int K = A.colsMatrix();
+
+    //Chooses the 8 block pack
+    for(int iBlock = 0; iBlock < BM; iBlock += 8){
+        //Chooses the col of A that matches the chosen dimension 
+        for(int k = 0; k<validK; k++){
+            //Takes the 8 elements of this column
+            for(int i = 0; i<8; i++){
+                const int globalRow = iStart + iBlock + i;
+
+                if(iBlock + i < validM){
+                    const std::size_t src = static_cast<std::size_t>(globalRow) * K + kStart + k;
+                    const std::size_t dst = (static_cast<std::size_t>(iBlock/8) * BK + k) * 8 + i;
+
+                    packedA[dst] = Adata[src];
+                    
+                }
+            }
+        }
+    }
+};
+
+
+void packB(const Matrix& B,double* packedB,int kStart,int jStart,int BK,int BN,int validK,int validN){
+    std::fill(packedB, packedB + static_cast<std::size_t>(BK)*BN, 0.0);
+
+    const double* Bdata = B.data();
+    const int N = B.colsMatrix();
+
+    //Chooses the 16 block pack
+    for(int jBlock = 0; jBlock < BN; jBlock += 16){
+        //Chooses the  of B that matches the chosen dimension 
+        for(int k = 0; k<validK; k++){
+            //Takes the 8 elements of this column
+            for(int j = 0; j<16; j++){
+
+                if(jBlock + j < validN){
+                    const std::size_t src = static_cast<std::size_t>(kStart + k) * N + jStart + jBlock + j;
+                    const std::size_t dst = (static_cast<std::size_t>(jBlock/16) * BK + k) * 16 + j;
+
+                    packedB[dst] = Bdata[src];
+                    
+                }
+            }
+        }
+    }
+};
+
+
+Matrix multiplicationPacked(const Matrix& A,const Matrix& B,int BM,int BK,int BN){
+
+    if (A.colsMatrix() != B.rowsMatrix()) {
+        throw std::invalid_argument("Incompatible matrix dimensions");
+    }
+
+    if (BM <= 0 || BK <= 0 || BN <= 0 ||
+        BM % 8 != 0 || BN % 16 != 0) {
+        throw std::invalid_argument("Invalid block dimensions");
+    }
+
+    const int M = A.rowsMatrix();
+    const int K = A.colsMatrix();
+    const int N = B.colsMatrix();
+
+    Matrix C(M, N);
+
+    // Allocate packed panels.
+    std::vector<double> packedA(static_cast<std::size_t>(BM) * BK);
+    std::vector<double> packedB(static_cast<std::size_t>(BK) * BN);
+
+    double* Cdata = C.data();
+
+    // Cache blocking: jj -> kk -> ii
+    for (int jj = 0; jj < N; jj += BN) {
+
+        const int validN = std::min(BN, N - jj);
+
+        for (int kk = 0; kk < K; kk += BK) {
+
+            const int validK = std::min(BK, K - kk);
+
+            //We pack B once for this (jj, kk)
+            packB(B,packedB.data(),kk,jj,BK,BN,validK,validN);
+
+            for (int ii = 0; ii < M; ii += BM) {
+
+                const int validM = std::min(BM, M - ii);
+
+                //We pack A for this (ii, kk)
+                packA(A,packedA.data(),ii,kk,BM,BK,validM,validK);
+
+                //Micro panels of A -> 8 rows
+                for (int iBlock = 0; iBlock < BM; iBlock += 8) {
+
+                    //Micro panels of B -> 16 columns
+                    for (int jBlock = 0; jBlock < BN; jBlock += 16) {
+
+                        const int globalI = ii + iBlock;
+                        const int globalJ = jj + jBlock;
+
+                        const int rowsLeft = M - globalI;
+                        const int colsLeft = N - globalJ;
+
+                        const double* Ap = packedA.data() + static_cast<std::size_t>(iBlock / 8) * BK * 8;
+                        const double* Bp = packedB.data() + static_cast<std::size_t>(jBlock / 16) * BK * 16;
+
+                        //Full 8x16 microtile.
+                        if (rowsLeft >= 8 && colsLeft >= 16) {
+
+                            __m512d c00 = _mm512_loadu_pd(Cdata + globalI * N + globalJ);
+                            __m512d c01 = _mm512_loadu_pd(Cdata + globalI * N + globalJ + 8);
+
+                            __m512d c10 = _mm512_loadu_pd(Cdata + (globalI + 1) * N + globalJ);
+                            __m512d c11 = _mm512_loadu_pd(Cdata + (globalI + 1) * N + globalJ + 8);
+
+                            __m512d c20 = _mm512_loadu_pd(Cdata + (globalI + 2) * N + globalJ);
+                            __m512d c21 = _mm512_loadu_pd(Cdata + (globalI + 2) * N + globalJ + 8);
+
+                            __m512d c30 = _mm512_loadu_pd(Cdata + (globalI + 3) * N + globalJ);
+                            __m512d c31 = _mm512_loadu_pd(Cdata + (globalI + 3) * N + globalJ + 8);
+
+                            __m512d c40 = _mm512_loadu_pd(Cdata + (globalI + 4) * N + globalJ);
+                            __m512d c41 = _mm512_loadu_pd(Cdata + (globalI + 4) * N + globalJ + 8);
+
+                            __m512d c50 = _mm512_loadu_pd(Cdata + (globalI + 5) * N + globalJ);
+                            __m512d c51 = _mm512_loadu_pd(Cdata + (globalI + 5) * N + globalJ + 8);
+
+                            __m512d c60 = _mm512_loadu_pd(Cdata + (globalI + 6) * N + globalJ);
+                            __m512d c61 = _mm512_loadu_pd(Cdata + (globalI + 6) * N + globalJ + 8);
+
+                            __m512d c70 = _mm512_loadu_pd(Cdata + (globalI + 7) * N + globalJ);
+                            __m512d c71 = _mm512_loadu_pd(Cdata + (globalI + 7) * N + globalJ + 8);
+
+                            for (int k = 0; k < BK; ++k) {
+
+                                //Load B vectors
+                                const __m512d b0 = _mm512_loadu_pd(Bp + k * 16);
+                                const __m512d b1 = _mm512_loadu_pd(Bp + k * 16 + 8);
+
+                                //Broadcast A values and FMA
+                                c00 = _mm512_fmadd_pd(_mm512_set1_pd(Ap[k * 8]), b0, c00);
+                                c01 = _mm512_fmadd_pd(_mm512_set1_pd(Ap[k * 8]), b1, c01);
+
+                                c10 = _mm512_fmadd_pd(_mm512_set1_pd(Ap[k * 8 + 1]), b0, c10);
+                                c11 = _mm512_fmadd_pd(_mm512_set1_pd(Ap[k * 8 + 1]), b1, c11);
+
+                                c20 = _mm512_fmadd_pd(_mm512_set1_pd(Ap[k * 8 + 2]), b0, c20);
+                                c21 = _mm512_fmadd_pd(_mm512_set1_pd(Ap[k * 8 + 2]), b1, c21);
+
+                                c30 = _mm512_fmadd_pd(_mm512_set1_pd(Ap[k * 8 + 3]), b0, c30);
+                                c31 = _mm512_fmadd_pd(_mm512_set1_pd(Ap[k * 8 + 3]), b1, c31);
+
+                                c40 = _mm512_fmadd_pd(_mm512_set1_pd(Ap[k * 8 + 4]), b0, c40);
+                                c41 = _mm512_fmadd_pd(_mm512_set1_pd(Ap[k * 8 + 4]), b1, c41);
+
+                                c50 = _mm512_fmadd_pd(_mm512_set1_pd(Ap[k * 8 + 5]), b0, c50);
+                                c51 = _mm512_fmadd_pd(_mm512_set1_pd(Ap[k * 8 + 5]), b1, c51);
+
+                                c60 = _mm512_fmadd_pd(_mm512_set1_pd(Ap[k * 8 + 6]), b0, c60);
+                                c61 = _mm512_fmadd_pd(_mm512_set1_pd(Ap[k * 8 + 6]), b1, c61);
+
+                                c70 = _mm512_fmadd_pd(_mm512_set1_pd(Ap[k * 8 + 7]), b0, c70);
+                                c71 = _mm512_fmadd_pd(_mm512_set1_pd(Ap[k * 8 + 7]), b1, c71);
+                            }
+
+                            //Store the updated C microtile
+                            _mm512_storeu_pd(Cdata + globalI * N + globalJ, c00);
+                            _mm512_storeu_pd(Cdata + globalI * N + globalJ + 8, c01);
+
+                            _mm512_storeu_pd(Cdata + (globalI + 1) * N + globalJ, c10);
+                            _mm512_storeu_pd(Cdata + (globalI + 1) * N + globalJ + 8, c11);
+
+                            _mm512_storeu_pd(Cdata + (globalI + 2) * N + globalJ, c20);
+                            _mm512_storeu_pd(Cdata + (globalI + 2) * N + globalJ + 8, c21);
+
+                            _mm512_storeu_pd(Cdata + (globalI + 3) * N + globalJ, c30);
+                            _mm512_storeu_pd(Cdata + (globalI + 3) * N + globalJ + 8, c31);
+
+                            _mm512_storeu_pd(Cdata + (globalI + 4) * N + globalJ, c40);
+                            _mm512_storeu_pd(Cdata + (globalI + 4) * N + globalJ + 8, c41);
+
+                            _mm512_storeu_pd(Cdata + (globalI + 5) * N + globalJ, c50);
+                            _mm512_storeu_pd(Cdata + (globalI + 5) * N + globalJ + 8, c51);
+
+                            _mm512_storeu_pd(Cdata + (globalI + 6) * N + globalJ, c60);
+                            _mm512_storeu_pd(Cdata + (globalI + 6) * N + globalJ + 8, c61);
+
+                            _mm512_storeu_pd(Cdata + (globalI + 7) * N + globalJ, c70);
+                            _mm512_storeu_pd(Cdata + (globalI + 7) * N + globalJ + 8, c71);
+                        }
+                        else {
+                            //For incomplete edge microtiles
+                            for (int i = 0; i < std::min(8, rowsLeft); ++i) {
+
+                                for (int j = 0; j < std::min(16, colsLeft); ++j) {
+
+                                    double sum = Cdata[static_cast<std::size_t>(globalI + i) * N + globalJ + j];
+
+                                    for (int k = 0; k < BK; ++k) {
+                                        sum += Ap[k * 8 + i] * Bp[k * 16 + j];
+                                    }
+
+                                    Cdata[static_cast<std::size_t>(globalI + i) * N + globalJ + j] = sum;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return C;
+};
 
 void randInitMatrix(Matrix& m,std::mt19937& gen){
     std::uniform_real_distribution<double> dist(-100,100);
